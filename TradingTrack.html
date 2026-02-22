@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trading Tracker</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-[#0b1220] text-gray-200 font-mono">
+
+<!-- HEADER -->
+<header class="flex flex-wrap items-center justify-between px-6 py-4 border-b border-white/5">
+  <div class="flex items-center gap-4">
+    <div class="w-10 h-10 rounded-xl bg-emerald-500/20 flex items-center justify-center text-emerald-400 font-bold">TT</div>
+    <div>
+      <h1 class="text-lg font-semibold tracking-wide">TradeTracker</h1>
+      <div class="text-xs text-gray-400 flex items-center gap-3">
+        Balance:
+        <span id="balanceContainer">
+          <span id="balanceDisplay" class="text-emerald-400 cursor-pointer"></span>
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <div class="flex gap-3">
+    <button class="tabBtn px-4 py-2 rounded-xl bg-emerald-500 text-black font-semibold" data-tab="dashboard">Dashboard</button>
+    <button class="tabBtn px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10" data-tab="calendar">Calendar</button>
+    <button id="addTradeBtn" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black font-semibold">
+      + Add Trade
+    </button>
+  </div>
+</header>
+
+<!-- DASHBOARD -->
+<section id="dashboard" class="px-6 pb-6">
+  <div class="grid md:grid-cols-6 gap-4 mb-6">
+
+    <div class="bg-white/5 rounded-2xl p-4">
+      <p class="text-xs text-gray-400 mb-1">TOTAL P&L</p>
+      <p id="totalPL" class="text-2xl font-semibold"></p>
+    </div>
+
+    <div class="bg-white/5 rounded-2xl p-4">
+      <p class="text-xs text-gray-400 mb-1">TOTAL BALANCE</p>
+      <p id="totalBalance" class="text-2xl font-semibold text-emerald-400"></p>
+    </div>
+
+    <div class="bg-white/5 rounded-2xl p-4">
+      <p class="text-xs text-gray-400 mb-1">% RETURN</p>
+      <p id="percentReturn" class="text-2xl font-semibold"></p>
+    </div>
+
+    <div class="bg-white/5 rounded-2xl p-4">
+      <p class="text-xs text-gray-400 mb-1">WIN RATE</p>
+      <p id="winRate" class="text-2xl font-semibold"></p>
+    </div>
+
+    <div class="bg-white/5 rounded-2xl p-4">
+      <p class="text-xs text-gray-400 mb-1">WINS</p>
+      <p id="wins" class="text-2xl font-semibold text-emerald-400"></p>
+    </div>
+
+    <div class="bg-white/5 rounded-2xl p-4">
+      <p class="text-xs text-gray-400 mb-1">LOSSES</p>
+      <p id="losses" class="text-2xl font-semibold text-red-400"></p>
+    </div>
+
+  </div>
+</section>
+
+<!-- CALENDAR -->
+<section id="calendar" class="px-6 pb-6 hidden">
+  <div class="grid lg:grid-cols-3 gap-6">
+
+    <div class="lg:col-span-2 bg-white/5 rounded-2xl p-6">
+      <div class="flex justify-between items-center mb-6">
+        <h3 id="monthLabel" class="text-lg font-semibold"></h3>
+        <div class="flex flex-wrap items-center gap-3">
+          <button id="prevMonth" class="px-3 py-1 bg-white/5 rounded-lg">◀</button>
+          <button id="nextMonth" class="px-3 py-1 bg-white/5 rounded-lg">▶</button>
+          <div class="flex items-center gap-2 ml-2">
+            <button id="showBothBtn" class="px-3 py-1 bg-emerald-500 text-black rounded-lg text-xs">Both</button>
+            <button id="showPNLBtn" class="px-3 py-1 bg-white/5 rounded-lg text-xs">PNL</button>
+            <button id="showPctBtn" class="px-3 py-1 bg-white/5 rounded-lg text-xs">%</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-7 text-xs text-gray-400 mb-2">
+        <div>SUN</div><div>MON</div><div>TUE</div><div>WED</div><div>THU</div><div>FRI</div><div>SAT</div>
+      </div>
+
+      <div id="calendarGrid" class="grid grid-cols-7 gap-2"></div>
+    </div>
+
+    <div id="dayTradesPanel" class="bg-white/5 rounded-2xl p-6 text-sm text-gray-400">
+      Select a date to manage trades.
+    </div>
+
+  </div>
+</section>
+
+<!-- MODAL -->
+<div id="modal" class="fixed inset-0 bg-black/70 hidden items-center justify-center">
+  <div class="bg-[#111827] w-[380px] rounded-2xl p-6 space-y-4">
+    <h2 id="modalTitle" class="text-lg font-semibold">Add Trade</h2>
+
+    <select id="tradeType" class="w-full bg-white/5 p-2 rounded-lg">
+      <option value="profit">Profit</option>
+      <option value="loss">Loss</option>
+    </select>
+
+    <input id="tradeDate" type="date" class="w-full bg-white/5 p-2 rounded-lg" />
+    <input id="tradeAmount" type="number" step="0.01" placeholder="Amount" class="w-full bg-white/5 p-2 rounded-lg" />
+    <textarea id="tradeNotes" placeholder="Notes" class="w-full bg-white/5 p-2 rounded-lg"></textarea>
+
+    <div class="flex justify-end gap-3">
+      <button id="closeModal" class="px-4 py-2 bg-white/5 rounded-lg">Cancel</button>
+      <button id="saveTrade" class="px-4 py-2 bg-emerald-500 text-black font-semibold rounded-lg">Save</button>
+    </div>
+  </div>
+</div>
+
+<script>
+
+/* STORAGE */
+const getTrades = () => JSON.parse(localStorage.getItem('trades') || '[]');
+const setTrades = t => localStorage.setItem('trades', JSON.stringify(t));
+const getBalance = () => parseFloat(localStorage.getItem('balance') || '10000');
+const setBalance = b => localStorage.setItem('balance', b);
+
+/* STATE */
+let currentMonth = new Date();
+let editingIndex = null;
+let selectedDate = null;
+let calendarDisplayMode = 'both'; // 'both' | 'pnl' | 'pct'
+
+/* DOM */
+const balanceContainer = document.getElementById('balanceContainer');
+const totalPLEl = document.getElementById('totalPL');
+const totalBalanceEl = document.getElementById('totalBalance');
+const percentReturnEl = document.getElementById('percentReturn');
+const winRateEl = document.getElementById('winRate');
+const winsEl = document.getElementById('wins');
+const lossesEl = document.getElementById('losses');
+
+const calendarGrid = document.getElementById('calendarGrid');
+const monthLabel = document.getElementById('monthLabel');
+const prevMonth = document.getElementById('prevMonth');
+const nextMonth = document.getElementById('nextMonth');
+const showBothBtn = document.getElementById('showBothBtn');
+const showPNLBtn = document.getElementById('showPNLBtn');
+const showPctBtn = document.getElementById('showPctBtn');
+const dayTradesPanel = document.getElementById('dayTradesPanel');
+
+const modal = document.getElementById('modal');
+const addTradeBtn = document.getElementById('addTradeBtn');
+const closeModal = document.getElementById('closeModal');
+const saveTrade = document.getElementById('saveTrade');
+const modalTitle = document.getElementById('modalTitle');
+const tradeType = document.getElementById('tradeType');
+const tradeDate = document.getElementById('tradeDate');
+const tradeAmount = document.getElementById('tradeAmount');
+const tradeNotes = document.getElementById('tradeNotes');
+
+/* TABS */
+document.querySelectorAll('.tabBtn').forEach(btn=>{
+  btn.onclick=()=>{
+    document.querySelectorAll('.tabBtn').forEach(b=>b.classList.remove('bg-emerald-500','text-black'));
+    btn.classList.add('bg-emerald-500','text-black');
+
+    document.getElementById('dashboard').classList.add('hidden');
+    document.getElementById('calendar').classList.add('hidden');
+    document.getElementById(btn.dataset.tab).classList.remove('hidden');
+  }
+});
+
+/* FORMAT */
+function formatMoney(val){
+  return '$' + Number(val).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
+}
+
+function formatMoneyShort(val){
+  const n = Number(val) || 0;
+  const sign = n < 0 ? '-' : '';
+  const abs = Math.abs(n);
+  if(abs >= 1000000) return sign + '$' + (abs/1000000).toFixed(1) + 'M';
+  if(abs >= 1000) return sign + '$' + (abs/1000).toFixed(1) + 'k';
+  return sign + '$' + abs.toFixed(0);
+}
+
+/* BALANCE INLINE EDIT (ONLY EDIT / ADD, NO DEPOSIT/WITHDRAW) */
+function renderBalance(){
+  balanceContainer.innerHTML = `<span id="balanceDisplay" class="text-emerald-400 cursor-pointer">${formatMoney(getBalance())}</span>`;
+
+  document.getElementById('balanceDisplay').onclick = () => {
+    const current = getBalance();
+
+    balanceContainer.innerHTML = `
+      <input id="balanceInput" type="number" step="0.01" value="${current}" 
+      class="bg-white/5 px-2 py-1 rounded w-32 text-emerald-400" />`;
+
+    const input = document.getElementById('balanceInput');
+    input.focus();
+
+    input.onblur = saveBalanceInline;
+    input.onkeydown = e => { if(e.key==='Enter') saveBalanceInline(); };
+  };
+}
+
+function saveBalanceInline(){
+  const input = document.getElementById('balanceInput');
+  if(!input) return;
+
+  const val = parseFloat(input.value);
+  if(!isNaN(val)) setBalance(val);
+
+  renderAll();
+}
+
+/* MODAL */
+addTradeBtn.onclick = () => openAddTrade(selectedDate);
+closeModal.onclick = () => modal.classList.add('hidden');
+
+function openAddTrade(date=null){
+  editingIndex = null;
+  modalTitle.innerText = 'Add Trade';
+  tradeDate.value = date || '';
+  tradeAmount.value = '';
+  tradeNotes.value = '';
+  modal.classList.remove('hidden');
+  modal.classList.add('flex');
+}
+
+saveTrade.onclick = () => {
+  const type = tradeType.value;
+  const rawAmount = parseFloat(tradeAmount.value || 0);
+  if(!tradeDate.value || !rawAmount) return alert('Fill fields');
+
+  const amount = rawAmount * (type==='loss' ? -1 : 1);
+  const trades = getTrades();
+
+  if(editingIndex!==null) trades[editingIndex] = {amount,date:tradeDate.value,notes:tradeNotes.value};
+  else trades.push({amount,date:tradeDate.value,notes:tradeNotes.value});
+
+  setTrades(trades);
+  modal.classList.add('hidden');
+  renderAll();
+  if(selectedDate) renderDayTrades(selectedDate);
+};
+
+/* DAY PANEL */
+function renderDayTrades(date){
+  selectedDate = date;
+  const trades = getTrades().map((t,i)=>({...t,index:i})).filter(t=>t.date===date);
+  const isNarrow = window.innerWidth <= 420;
+
+  if(!trades.length){
+    dayTradesPanel.innerHTML = `
+      <div class="flex flex-col gap-4">
+        <div class="text-gray-300 font-semibold">${date}</div>
+        <div>No trades</div>
+        <button onclick="openAddTrade('${date}')" class="bg-emerald-500 text-black px-3 py-2 rounded-lg">Add Trade</button>
+      </div>`;
+    return;
+  }
+
+  // compute day totals
+  const dayTotal = trades.reduce((s,t)=>s + t.amount, 0);
+  const baseBalance = getBalance();
+  const dayPct = baseBalance? ((dayTotal / baseBalance) * 100) : 0;
+
+  const totalDisplay = isNarrow ? formatMoneyShort(dayTotal) : formatMoney(dayTotal);
+  const totalPctDisplay = dayPct.toFixed(isNarrow?1:2);
+
+    dayTradesPanel.innerHTML = `
+    <div class="flex flex-col gap-3">
+      <div class="flex justify-between items-end">
+        <div>
+          <div class="font-semibold text-gray-300">${date}</div>
+            <div class="${dayTotal>=0?'text-emerald-400':'text-red-400'} ${isNarrow?'text-[12px]':'text-sm'}">${totalDisplay} <span class="${isNarrow?'text-[8px] text-gray-300':'text-xs text-gray-400'}">(${totalPctDisplay}%)</span></div>
+        </div>
+        <button onclick="openAddTrade('${date}')" class="bg-emerald-500 text-black px-2 py-1 rounded text-xs">+ Add</button>
+      </div>
+      ${trades.map(t=>`
+        <div class="bg-black/20 p-3 rounded flex justify-between">
+          <div>
+            <div class="${t.amount>=0?'text-emerald-400':'text-red-400'} font-semibold ${isNarrow?'text-[12px]':''}">${isNarrow?formatMoneyShort(t.amount):formatMoney(t.amount)}</div>
+            <div class="text-xs text-gray-400">${t.notes||''}</div>
+          </div>
+          <div class="flex gap-3 text-xs">
+            <button onclick="editTrade(${t.index})" class="text-emerald-400">Edit</button>
+            <button onclick="deleteTrade(${t.index})" class="text-red-400">Delete</button>
+          </div>
+        </div>`).join('')}
+    </div>`;
+}
+
+window.editTrade = i => {
+  const t = getTrades()[i];
+  editingIndex = i;
+  modalTitle.innerText='Edit Trade';
+  tradeType.value = t.amount>=0?'profit':'loss';
+  tradeDate.value = t.date;
+  tradeAmount.value = Math.abs(t.amount);
+  tradeNotes.value = t.notes || '';
+  modal.classList.remove('hidden');
+  modal.classList.add('flex');
+};
+
+window.deleteTrade = i => {
+  const trades = getTrades();
+  trades.splice(i,1);
+  setTrades(trades);
+  renderAll();
+  if(selectedDate) renderDayTrades(selectedDate);
+};
+
+/* STATS */
+function renderStats(){
+  const trades=getTrades();
+  let total=0,wins=0,losses=0;
+
+  trades.forEach(t=>{
+    total+=t.amount;
+    if(t.amount>=0) wins++; else losses++;
+  });
+
+  totalPLEl.innerText = formatMoney(total);
+  totalPLEl.className = total>=0? 'text-emerald-400 text-2xl font-semibold' : 'text-red-400 text-2xl font-semibold';
+
+  winsEl.innerText = wins;
+  lossesEl.innerText = losses;
+
+  const balance = getBalance();
+  const totalBalance = balance + total;
+  if(totalBalanceEl) {
+    totalBalanceEl.innerText = formatMoney(totalBalance);
+    totalBalanceEl.className = totalBalance>=0? 'text-emerald-400 text-2xl font-semibold' : 'text-red-400 text-2xl font-semibold';
+  }
+
+  percentReturnEl.innerText = balance!==0?((total/balance)*100).toFixed(2)+'%':'0%';
+  winRateEl.innerText = trades.length?((wins/trades.length)*100).toFixed(1)+'%':'0%';
+}
+
+/* CALENDAR */
+prevMonth.onclick=()=>{ currentMonth.setMonth(currentMonth.getMonth()-1); renderCalendar(); };
+nextMonth.onclick=()=>{ currentMonth.setMonth(currentMonth.getMonth()+1); renderCalendar(); };
+
+function renderCalendar(){
+  const year=currentMonth.getFullYear();
+  const month=currentMonth.getMonth();
+  monthLabel.innerText=currentMonth.toLocaleString('default',{month:'long',year:'numeric'});
+
+  const firstDay=new Date(year,month,1).getDay();
+  const daysInMonth=new Date(year,month+1,0).getDate();
+
+  const trades=getTrades();
+  const grouped={};
+  trades.forEach(t=> grouped[t.date]=(grouped[t.date]||0)+t.amount);
+
+     const baseBalance = getBalance();
+     const isNarrow = window.innerWidth <= 420;
+
+  calendarGrid.innerHTML='';
+
+  for(let i=0;i<firstDay;i++) calendarGrid.innerHTML+='<div></div>';
+
+  for(let d=1; d<=daysInMonth; d++){
+    const dateStr=`${year}-${String(month+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const val=grouped[dateStr]||0;
+    const pct = baseBalance? ((val / baseBalance) * 100) : 0;
+
+    const color = val>0? 'border-emerald-500 text-emerald-400' : val<0? 'border-red-500 text-red-400' : 'border-white/10';
+
+        const valDisplay = isNarrow? (val!==0? formatMoneyShort(val) : '') : (val!==0? formatMoney(val) : '');
+        const valClass = isNarrow ? 'text-[11px] font-semibold leading-tight' : 'text-sm font-semibold';
+        const pctClass = isNarrow ? 'text-[8px] text-gray-300' : 'text-xs text-gray-400';
+        const cellPadding = isNarrow ? 'p-1' : 'p-2';
+        const cellHeight = isNarrow ? 'h-16' : 'h-20';
+
+        calendarGrid.innerHTML+=`
+          <div onclick="renderDayTrades('${dateStr}')" class="cursor-pointer ${cellHeight} rounded-xl border ${color} ${cellPadding} flex flex-col justify-between bg-white/5 hover:bg-white/10">
+            <div class="text-xs text-gray-400">${d}</div>
+            <div class="flex flex-col items-end">
+              ${calendarDisplayMode!=='pct'?`<div class="${valClass} break-words">${valDisplay}</div>`:''}
+              ${calendarDisplayMode!=='pnl'?`<div class="${pctClass}">${val!==0?pct.toFixed(1)+'%':''}</div>`:''}
+            </div>
+          </div>`;
+  }
+}
+
+ // re-render calendar on resize so formats/fit update
+ window.addEventListener('resize', ()=>{
+   // small debounce
+   clearTimeout(window._tt_resize);
+   window._tt_resize = setTimeout(()=> renderCalendar(), 120);
+ });
+function setCalendarDisplayMode(mode){
+  calendarDisplayMode = mode;
+  if(showBothBtn) showBothBtn.className = mode==='both'? 'px-3 py-1 bg-emerald-500 text-black rounded-lg text-xs' : 'px-3 py-1 bg-white/5 rounded-lg text-xs';
+  if(showPNLBtn) showPNLBtn.className = mode==='pnl'? 'px-3 py-1 bg-emerald-500 text-black rounded-lg text-xs' : 'px-3 py-1 bg-white/5 rounded-lg text-xs';
+  if(showPctBtn) showPctBtn.className = mode==='pct'? 'px-3 py-1 bg-emerald-500 text-black rounded-lg text-xs' : 'px-3 py-1 bg-white/5 rounded-lg text-xs';
+  renderCalendar();
+}
+
+if(showBothBtn) showBothBtn.onclick = ()=> setCalendarDisplayMode('both');
+if(showPNLBtn) showPNLBtn.onclick = ()=> setCalendarDisplayMode('pnl');
+if(showPctBtn) showPctBtn.onclick = ()=> setCalendarDisplayMode('pct');
+
+// initialize buttons state
+setCalendarDisplayMode(calendarDisplayMode);
+
+/* MAIN */
+function renderAll(){
+  renderBalance();
+  renderStats();
+  renderCalendar();
+}
+
+renderAll();
+
+</script>
+</body>
+</html>
